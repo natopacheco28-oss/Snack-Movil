@@ -1,4 +1,9 @@
-export type Role = 'mesero' | 'cocina' | 'principal';
+export type Role = 'principal' | 'mesero' | 'cocina';
+
+export interface Session {
+  role: Role;
+  name: string;
+}
 
 export interface ConnectionConfig {
   ip: string;
@@ -9,6 +14,8 @@ export interface ConnectionConfig {
   waiterId?: number;
   userId?: number;
   menuVersion?: string;
+  /** IP de la LAN que comparte la Caja (solo rol principal). */
+  serverIp?: string;
 }
 
 export interface Product {
@@ -63,7 +70,10 @@ export interface Comanda {
 
 export interface QRPayload {
   ip: string;
-  port: number;
-  token: string;
-  app: string;
+  port?: number;
+  token?: string;
+  app?: string;
 }
+
+export const DEFAULT_PORT = 5510;
+export const DEFAULT_TOKEN = '1208';

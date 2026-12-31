@@ -1,6 +1,13 @@
 import { tcpRequest } from './tcp';
 import type { ConnectionConfig } from '../types';
 
+export interface ProductInput {
+  id?: number;
+  name: string;
+  price: number;
+  category: string;
+}
+
 export class Api {
   cfg: ConnectionConfig;
   constructor(cfg: ConnectionConfig) { this.cfg = cfg; }
@@ -48,6 +55,18 @@ export class Api {
   }
   async addTable(name: string, seats = 4) {
     return tcpRequest(this.cfg.ip, this.cfg.port, this.base({ action: 'add_table', name, seats }));
+  }
+  async saveTable(table: { id?: number; name: string; seats?: number; active?: boolean }) {
+    return tcpRequest(this.cfg.ip, this.cfg.port, this.base({ action: 'save_table', ...table }));
+  }
+  async deleteTable(id: number) {
+    return tcpRequest(this.cfg.ip, this.cfg.port, this.base({ action: 'delete_table', id }));
+  }
+  async saveProduct(product: ProductInput) {
+    return tcpRequest(this.cfg.ip, this.cfg.port, this.base({ action: 'save_product', ...product }));
+  }
+  async deleteProduct(id: number) {
+    return tcpRequest(this.cfg.ip, this.cfg.port, this.base({ action: 'delete_product', id }));
   }
   async waiters() { return tcpRequest(this.cfg.ip, this.cfg.port, this.base({ action: 'waiters' })); }
   async userStatus(userId: number) {
