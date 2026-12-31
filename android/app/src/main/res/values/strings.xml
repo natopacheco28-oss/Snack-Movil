@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Snack Movil</string>
+    <string name="title_activity_main">Snack Movil</string>
+    <string name="package_name">com.snackmovil.app</string>
+    <string name="custom_url_scheme">com.snackmovil.app</string>
+</resources>

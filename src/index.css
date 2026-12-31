@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+:root {
+  --orange: #C2410C;
+  --cream: #F6F3EE;
+}
+
+body {
+  background-color: var(--cream);
+  color: #1f2937;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+
+.btn { @apply px-4 py-2 rounded-lg font-medium transition; }
+.btn-primary { @apply bg-[#C2410C] text-white hover:bg-[#9a3412]; }
+.btn-secondary { @apply bg-gray-200 text-gray-800 hover:bg-gray-300; }
+.card { @apply bg-white rounded-xl shadow p-4; }
