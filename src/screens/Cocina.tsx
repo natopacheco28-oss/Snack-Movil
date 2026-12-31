@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { Api } from '../lib/api';
+import { beep } from '../lib/sound';
 import type { ConnectionConfig, Comanda } from '../types';
 
 export function Cocina({ cfg, onDisconnect }: { cfg: ConnectionConfig; onDisconnect: () => void }) {
@@ -7,6 +8,7 @@ export function Cocina({ cfg, onDisconnect }: { cfg: ConnectionConfig; onDisconn
   const [comandas, setComandas] = useState<Comanda[]>([]);
   const [status, setStatus] = useState<'online' | 'offline'>('online');
   const lastMax = useRef(0);
+  const firstLoad = useRef(true);
 
   const load = async () => {
     try {
@@ -15,9 +17,11 @@ export function Cocina({ cfg, onDisconnect }: { cfg: ConnectionConfig; onDisconn
       setComandas(list);
       setStatus('online');
       const maxId = list.reduce((m, c) => Math.max(m, c.id || 0), 0);
-      if (lastMax.current && maxId > lastMax.current) {
+      if (!firstLoad.current && maxId > lastMax.current) {
         try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch {}
+        beep();
       }
+      firstLoad.current = false;
       lastMax.current = Math.max(lastMax.current, maxId);
     } catch { setStatus('offline'); }
   };

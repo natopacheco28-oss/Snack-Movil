@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react';
 import { Api } from '../lib/api';
+import { beep } from '../lib/sound';
 import type { ConnectionConfig, Product, Table, CartItem, Comanda } from '../types';
 
 export function Mesero({ cfg, onDisconnect }: { cfg: ConnectionConfig; onDisconnect: () => void }) {
@@ -15,6 +16,7 @@ export function Mesero({ cfg, onDisconnect }: { cfg: ConnectionConfig; onDisconn
   const [status, setStatus] = useState<'online' | 'offline'>('online');
   const [msg, setMsg] = useState('');
   const lastNotified = useRef<number>(0);
+  const firstPoll = useRef(true);
 
   const loadTables = async () => {
     try { const r = await api.tables(); setTables(r.tables || []); setStatus('online'); }
@@ -48,13 +50,12 @@ export function Mesero({ cfg, onDisconnect }: { cfg: ConnectionConfig; onDisconn
   const pollComandas = async () => {
     try {
       const r = await api.comandas({ sinceId });
-      const list: Comanda[] = r.comandas || [];
+      const list: Comanda[] = (r.comandas || []).filter((c: Comanda) => !c.waiter || c.waiter === cfg.name);
       if (list.length) {
         setMyComandas(prev => {
           const ids = new Set(prev.map(c => c.id));
           const merged = [...prev];
           for (const c of list) if (!ids.has(c.id)) merged.push(c);
-          // update status for existing
           for (const c of list) {
             const idx = merged.findIndex(x => x.id === c.id);
             if (idx >= 0) merged[idx] = { ...merged[idx], ...c };
@@ -63,14 +64,19 @@ export function Mesero({ cfg, onDisconnect }: { cfg: ConnectionConfig; onDisconn
         });
         const maxId = Math.max(...list.map(c => c.id), sinceId);
         setSinceId(maxId);
-        // notify ready
-        for (const c of list) {
-          if (c.status === 'lista' && c.id > lastNotified.current) {
-            lastNotified.current = c.id;
-            try { if (navigator.vibrate) navigator.vibrate(200); } catch {}
-            setMsg(`Comanda ${c.folio} lista`);
+        if (firstPoll.current) { firstPoll.current = false; lastNotified.current = maxId; }
+        else {
+          for (const c of list) {
+            if (c.status === 'lista' && c.id > lastNotified.current) {
+              lastNotified.current = c.id;
+              try { if (navigator.vibrate) navigator.vibrate(200); } catch {}
+              beep();
+              setMsg(`Comanda ${c.folio} lista`);
+            }
           }
         }
+      } else {
+        if (firstPoll.current) firstPoll.current = false;
       }
       setStatus('online');
     } catch { setStatus('offline'); }
